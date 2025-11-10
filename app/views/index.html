@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+
+{% if quote %}
+<div class="quote">{{ quote }}</div>
+{% endif %}
+
+<div class="card">
+  <h2>Настройте своя учебен план</h2>
+  <form method="post" action="/">
+    <div class="form-row">
+      <label>Предмети (разделени със запетая):</label>
+      <input type="text" name="subjects" placeholder="Например: Математика, История, Английски" value="{{ form_values.subjects }}">
+      {% if errors.subjects %}<span class="error">{{ errors.subjects }}</span>{% endif %}
+    </div>
+
+    <div class="form-row">
+      <label>Приоритети за предмети:</label>
+      <input type="text" name="priorities_input" placeholder="Например: 3,2,1" value="{{ form_values.priorities_input }}">
+      <small>По-голямо число = повече време за предмет</small>
+    </div>
+
+    <div class="form-row">
+      <label>Брой задачи на предмет:</label>
+      <input type="number" name="tasks_per_subject" min="1" placeholder="Например: 2" value="{{ form_values.tasks_per_subject }}">
+      {% if errors.tasks %}<span class="error">{{ errors.tasks }}</span>{% endif %}
+    </div>
+
+    <div class="form-row">
+      <label>Часове на ден:</label>
+      <input type="number" name="hours" min="0" placeholder="Например: 3" value="{{ form_values.hours }}">
+      {% if errors.hours %}<span class="error">{{ errors.hours }}</span>{% endif %}
+    </div>
+
+    <div class="form-row">
+      <label>Минути:</label>
+      <input type="number" name="minutes" min="0" max="59" step="10" placeholder="Например: 30" value="{{ form_values.minutes }}">
+      {% if errors.minutes %}<span class="error">{{ errors.minutes }}</span>{% endif %}
+    </div>
+
+    <button type="submit">Генерирай график</button>
+  </form>
+</div>
+
+{% if schedule %}
+<div class="schedule">
+  <h2>График на уроците</h2>
+  <form method="post" action="/save_completed">
+    <!-- Скрытое поле для идентификации плана -->
+    <input type="hidden" name="plan_time" value="{{ current_plan_time or "" }}">
+    <ul>
+      {% for subject, hours in schedule.items() %}
+        <li>
+          {{ subject }} — {{ hours }}
+          <label>
+            <input type="checkbox" name="completed_subjects" value="{{ subject }}"
+              {% if completed_subjects and subject in completed_subjects %}checked{% endif %}>
+            Завършено
+          </label>
+        </li>
+      {% endfor %}
+    </ul>
+    <button type="submit">Запази завършени предмети</button>
+  </form>
+</div>
+{% endif %}
+
+{% if study_sessions %}
+<div class="sessions">
+  <h2>Учебни сесии</h2>
+  <ul>
+    {% for subject, sessions in study_sessions.items() %}
+      <li><strong>{{ subject }}:</strong>
+        <ul>
+          {% for s in sessions %}
+            <li>{{ s.task }} — {{ s.duration }}</li>
+          {% endfor %}
+        </ul>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if recommendations %}
+<div class="recommendations">
+  <h2>Интелигентни препоръки</h2>
+  <ul>
+    {% for r in recommendations %}
+      <li>{{ r }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if external_advice %}
+<div class="external-advice">
+  <h2>Допълнителни препоръки</h2>
+  <p>{{ external_advice }}</p>
+</div>
+{% endif %}
+
+<style>
+.quote {
+    font-style: italic;
+    background: #e6f9f8;
+    padding: 10px 15px;
+    border-left: 4px solid #1a9cae;
+    margin-bottom: 20px;
+}
+.card {
+    background: #f8fcfc;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+.form-row {
+    margin-bottom: 15px;
+}
+.form-row label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+}
+.form-row input {
+    width: 100%;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #cce3e3;
+}
+.schedule ul, .sessions ul, .recommendations ul {
+    list-style: none;
+    padding-left: 0;
+}
+.schedule li, .sessions li {
+    background-color: #f0fdfd;
+    padding: 6px 10px;
+    margin-bottom: 4px;
+    border-radius: 6px;
+}
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #b5ead7;
+    color: #2a4d43;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 500;
+}
+</style>
+{% endblock %}

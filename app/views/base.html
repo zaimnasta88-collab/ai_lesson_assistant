@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<title>{{ title or "Учебен помощник" }}</title>
+<style>
+/* === Общие стили === */
+body {
+    font-family: 'Poppins', sans-serif;
+    background: #fdf6f4;
+    margin: 0;
+    padding: 0;
+    color: #4a4a4a;
+}
+
+/* === Навигация === */
+nav {
+    text-align: center;
+    padding: 18px 0;
+    background: #a8dadc;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+nav a {
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    margin: 0 25px;
+    font-size: 1.1em;
+    position: relative;
+    transition: all 0.3s ease;
+}
+nav a::after {
+    content: '';
+    display: block;
+    width: 0;
+    height: 2px;
+    background: #ffe5d9;
+    transition: width 0.3s;
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+}
+nav a:hover {
+    transform: scale(1.1);
+    color: #ffe5d9;
+}
+nav a:hover::after { width: 100%; }
+
+/* === Заголовки === */
+h1 { font-size: 2.2em; text-align: center; margin-top: 30px; color: #3b6a6f; }
+h2 { font-size: 1.5em; color: #4a4a4a; margin-bottom: 15px; }
+
+/* === Карточка формы === */
+.card {
+    background: linear-gradient(145deg, #ffffff, #fdf0eb);
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 30px 35px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+}
+.card p.description { color: #555; font-size: 0.95em; margin-bottom: 25px; text-align: center; }
+
+/* === Цитата === */
+.quote {
+    font-style: italic;
+    background-color: #e0f7f4;
+    padding: 14px 16px;
+    border-left: 6px solid #a8dadc;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    text-align: center;
+    color: #3b6a6f;
+    transition: all 0.3s ease;
+}
+.quote:hover { background-color: #d0f0ec; }
+
+/* === Форма === */
+form { display: flex; flex-direction: column; }
+.form-row { display: flex; flex-direction: column; margin-bottom: 18px; }
+label { font-weight: 600; margin-bottom: 5px; }
+input[type="text"], input[type="number"], textarea {
+    padding: 12px 14px;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    font-size: 1em;
+    background: #fff;
+    transition: all 0.3s ease;
+}
+input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
+    border-color: #3b6a6f;
+    box-shadow: 0 0 8px rgba(59,106,111,0.3);
+    outline: none;
+}
+input::placeholder { color: #aaa; font-style: italic; }
+
+/* === Бутон === */
+button {
+    background: linear-gradient(135deg, #a8dadc, #ffe5d9);
+    color: #4a4a4a;
+    border: none;
+    padding: 14px 20px;
+    font-size: 1.1em;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.4s;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+button:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    background: linear-gradient(135deg, #ffe5d9, #a8dadc);
+}
+button:active { transform: scale(0.98); box-shadow: 0 3px 10px rgba(0,0,0,0.1); }
+
+/* === Таблици === */
+.calm-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+}
+.calm-table th, .calm-table td { padding: 14px 18px; text-align: left; }
+.calm-table th { background: #a8dadc; color: #fff; font-weight: 600; }
+.calm-table tr { border-bottom: 1px solid #e0e0e0; }
+.calm-table tr:last-child { border-bottom: none; }
+
+/* Цветове  */
+.subject-0 { background-color: #f0fff9; }
+.subject-1 { background-color: #fdf6f4; }
+.subject-2 { background-color: #fefcf9; }
+.subject-3 { background-color: #f0f7ff; }
+.subject-4 { background-color: #fff8f0; }
+
+/* === Списъци  === */
+.schedule, .sessions { margin-top: 25px; }
+.schedule ul, .sessions ul { list-style: none; padding-left: 0; }
+.schedule li, .sessions li {
+    background: #f0fff9;
+    padding: 14px 18px;
+    border-radius: 15px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    font-size: 0.95em;
+}
+.schedule li:hover, .sessions li:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+}
+.sessions ul li ul li {
+    background-color: #fdf7f2;
+    margin: 6px 0 0 12px;
+    padding: 10px 14px;
+    font-size: 0.9em;
+}
+.sessions li strong { color: #3b6a6f; }
+
+/* Хоризонтална линия */
+hr { border: none; height: 1px; background-color: #ddd; margin: 30px 0; }
+
+/* === Адаптивност === */
+@media (max-width: 700px) {
+    .card { margin: 20px 15px; padding: 25px; }
+    nav a { display: block; margin: 10px 0; }
+}
+</style>
+</head>
+<body>
+<nav>
+
+    <a href="/">Начало</a>
+    <a href="/about">За проекта</a>
+    <a href="/contact">Контакт</a>
+     <a href="/history">История</a>
+    <a href="/analytics">Анализ</a>
+</nav>
+<div class="card">
+    <h1>Интелигентен помощник в планирането на уроци</h1>
+    <p class="description">
+        • Създава график за уроци;<br>
+        • Изчислява оптимално време за учене;<br>
+        • Предлага структура на учебни сесии и напомняния за предстоящи дейности.
+    </p>
+    {% block content %}{% endblock %}
+</div>
+</body>
+</html>

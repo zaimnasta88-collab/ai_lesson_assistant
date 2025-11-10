@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+
+{% if stats.total_plans == 0 %}
+<p style="text-align:center; margin-top:40px;">Все още няма запазени планове за анализ.</p>
+
+{% elif subjects_data|length == 0 %}
+<p style="text-align:center; margin-top:40px;">Няма завършени предмети за показване на диаграма.</p>
+
+{% else %}
+<div class="analytics-card">
+  <div class="analytics-header">
+    <div class="stat-item">
+      <span class="stat-label">📘 Общо планове</span>
+      <span class="stat-value">{{ stats.total_plans }}</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">⏱ Средно време</span>
+      <span class="stat-value">{{ stats.average_hours }} ч.</span>
+    </div>
+  </div>
+
+  <div class="chart-container">
+    <canvas id="subjectChart"></canvas>
+  </div>
+</div>
+
+<a href="/" class="btn">← Връщане към главната страница</a>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const ctx = document.getElementById('subjectChart').getContext('2d');
+
+  const subjects = {{ subjects_data.keys() | list | tojson }};
+  const values = {{ subjects_data.values() | list | tojson }};
+
+  if (subjects.length === 0) {
+    document.querySelector(".chart-container").innerHTML = "<p style='text-align:center;'>Няма данни за диаграма.</p>";
+    return;
+  }
+
+  new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+          labels: subjects,
+          datasets: [{
+              label: 'Минут учене',
+              data: values,
+              backgroundColor: [
+                  '#b8e0de', '#cdeff0', '#a9def9', '#e4f9f5', '#c8fcea',
+                  '#c4e3e3', '#a7e9af', '#b0f2c2', '#c6ebbe', '#b5ead7'
+              ],
+              borderWidth: 1
+          }]
+      },
+      options: {
+          responsive: true,
+          plugins: {
+              legend: { position: 'bottom' },
+              tooltip: {
+                  backgroundColor: '#f6faff',
+                  titleColor: '#333',
+                  bodyColor: '#333',
+                  callbacks: {
+                      label: function (context) {
+                          const minutes = context.raw;
+                          const hours = Math.floor(minutes / 60);
+                          const mins = minutes % 60;
+                          return `${context.label}: ${hours} ч. ${mins} мин.`;
+                      }
+                  }
+              }
+          }
+      }
+  });
+});
+</script>
+
+<style>
+.analytics-card {
+    background: #f8fcfc;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    max-width: 600px;
+    margin: 0 auto 30px;
+}
+.analytics-header {
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+    margin-bottom: 20px;
+}
+.stat-item {
+    background: #e6f8f9;
+    padding: 12px 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    width: 45%;
+}
+.stat-label {
+    display: block;
+    font-size: 0.9em;
+    color: #4a707a;
+    margin-bottom: 4px;
+}
+.stat-value {
+    font-size: 1.4em;
+    font-weight: bold;
+    color: #218c8d;
+}
+.chart-container {
+    position: relative;
+    width: 80%;
+    max-width: 400px;
+    margin: 0 auto;
+}
+.btn {
+    display: block;
+    width: fit-content;
+    margin: 25px auto 0;
+    padding: 10px 20px;
+    background-color: #b5ead7;
+    color: #2a4d43;
+    border-radius: 10px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+.btn:hover {
+    background-color: #a0dfc2;
+    transform: translateY(-2px);
+}
+@media (max-width: 600px) {
+    .analytics-card { padding: 15px; }
+    .stat-item { width: 48%; font-size: 0.9em; }
+}
+</style>
+{% endif %}
+{% endblock %}

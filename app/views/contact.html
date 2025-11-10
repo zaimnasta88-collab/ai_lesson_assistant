@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>{{ title }}</h2>
+<p>Ако имате технически проблеми или въпроси, моля, попълнете формата по-долу:</p>
+
+{% if info_message %}
+  <div class="quote">{{ info_message }}</div>
+{% endif %}
+
+<form method="post" action="/contact">
+    <div class="form-row">
+        <label>Име:</label>
+        <input type="text" name="name" placeholder="Вашето име" required>
+    </div>
+    <div class="form-row">
+        <label>Имейл:</label>
+        <input type="text" name="email" placeholder="Вашият имейл" required>
+    </div>
+    <div class="form-row">
+        <label>Съобщение:</label>
+        <textarea name="message" placeholder="Опишете проблема или въпроса" rows="5" required></textarea>
+    </div>
+    <button type="submit">Изпрати</button>
+</form>
+{% endblock %}

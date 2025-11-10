@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+
+{% if plans %}
+<div class="history-container">
+    <table class="history-table">
+        <thead>
+            <tr>
+                <th class="highlight">Дата</th>
+                <th>Предмети</th>
+                <th>Брой задачи</th>
+                <th>Разписание</th>
+                <th>Учебни сесии</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for plan in plans %}
+            <tr>
+                <td class="highlight">{{ plan.time }}</td>
+                <td>
+                    {% for subj in plan.subjects %}
+                        {% if plan.completed_subjects and subj in plan.completed_subjects %}
+                            <span style="color:green; font-weight:600;">{{ subj }}</span>{% if not loop.last %}, {% endif %}
+                        {% else %}
+                            <span style="color:red;">{{ subj }}</span>{% if not loop.last %}, {% endif %}
+                        {% endif %}
+                    {% endfor %}
+                </td>
+                <td>{{ plan.tasks_per_subject }}</td>
+                <td>
+                    <ul class="schedule-list">
+                        {% for subj, time in plan.schedule.items() %}
+                        <li>{{ subj }} — {{ time }}</li>
+                        {% endfor %}
+                    </ul>
+                </td>
+                <td>
+                    {% if plan.study_sessions %}
+                    <ul class="schedule-list">
+                        {% for subj, sessions in plan.study_sessions.items() %}
+                        <li><strong>{{ subj }}:</strong>
+                            <ul>
+                                {% for s in sessions %}
+                                <li>{{ s.task }} — {{ s.duration }}</li>
+                                {% endfor %}
+                            </ul>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <span>Няма детайли за сесиите</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p>Няма запазени учебни планове.</p>
+{% endif %}
+
+<div style="margin-top: 20px;">
+    <a href="/" class="btn">← Връщане към главната страница</a>
+</div>
+
+<style>
+/* Контейнер истории */
+.history-container {
+    overflow-x: auto;
+    padding: 10px 0;
+}
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+.history-table th, .history-table td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid #d4f0ef;
+}
+.history-table th {
+    color: #333;
+    font-weight: 600;
+    background-color: #e6f9f8;
+}
+.highlight {
+    color: #1a9cae;
+    font-weight: 600;
+}
+.schedule-list {
+    padding-left: 0;
+    margin: 0;
+    list-style: none;
+}
+.schedule-list li {
+    background-color: #f0fdfd;
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    color: #333;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+.btn {
+    display: inline-block;
+    padding: 12px 22px;
+    background: linear-gradient(135deg, #a0f0e0, #c2f7f3);
+    color: #045d63;
+    font-weight: 600;
+    border-radius: 10px;
+    text-decoration: none;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+}
+@media (max-width: 600px) {
+    .history-table { font-size: 0.9em; min-width: unset; }
+    .history-table th, .history-table td { padding: 6px 8px; }
+}
+</style>
+{% endblock %}
